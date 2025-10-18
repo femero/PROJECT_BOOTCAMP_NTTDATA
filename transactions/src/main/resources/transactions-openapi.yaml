@@ -1,0 +1,720 @@
+openapi: 3.0.0
+info:
+  title: Transaction API
+  version: 1.0.0
+  description: API para la gestión de transacciones bancarias.
+servers:
+  - url: http://localhost:8082
+    description: Development server
+
+paths:
+  /transactions:
+    post:
+      summary: Crea una nueva transacción
+      tags:
+        - Transactions
+      operationId: createTransaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '201':
+          description: Transacción creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      summary: Obtiene todas las transacciones
+      tags:
+        - Transactions
+      operationId: getAllTransactions
+      responses:
+        '200':
+          description: Lista de transacciones obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /transactions/{id}:
+    get:
+      summary: Obtiene una transacción por su ID
+      tags:
+        - Transactions
+      operationId: getTransactionById
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID de la transacción
+      responses:
+        '200':
+          description: Transacción obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '404':
+          description: Transacción no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Actualiza completamente una transacción por su ID
+      tags:
+        - Transactions
+      operationId: updateTransaction
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID de la transacción a actualizar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '200':
+          description: Transacción actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Transacción no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Elimina una transacción por su ID
+      tags:
+        - Transactions
+      operationId: deleteTransactionById
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID de la transacción a eliminar
+      responses:
+        '204':
+          description: Transacción eliminada exitosamente
+        '404':
+          description: Transacción no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /transactions/account-number/{accountNumber}:
+    get:
+      summary: Obtiene todas las transacciones asociadas a un producto bancario.
+      tags:
+        - Transactions
+      operationId: getTransactionsByAccountNumber
+      parameters:
+        - in: path
+          name: accountNumber
+          schema:
+            type: string
+          required: true
+          description: ID del producto bancario
+      responses:
+        '200':
+          description: Lista de transacciones obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionResponse'
+        '404':
+          description: Producto bancario no encontrado o sin transacciones asociadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /transactions/credit-id/{creditId}:
+    get:
+      summary: Obtiene todas las transacciones asociadas a un crédito.
+      tags:
+        - Transactions
+      operationId: getTransactionsByCreditId
+      parameters:
+        - in: path
+          name: creditId
+          schema:
+            type: string
+          required: true
+          description: ID del crédito
+      responses:
+        '200':
+          description: Lista de transacciones obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionResponse'
+        '404':
+          description: Crédito no encontrado o sin transacciones asociadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /credit-card-transactions:
+    post:
+      summary: Crea una nueva transacción de tarjeta de crédito
+      tags:
+        - CreditCardTransactions
+      operationId: createCreditCardTransaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCardTransactionRequest'
+      responses:
+        '201':
+          description: Transacción de tarjeta de crédito creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardTransactionResponse'
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      summary: Obtiene todas las transacciones de tarjeta de crédito
+      tags:
+        - CreditCardTransactions
+      operationId: getAllCreditCardTransactions
+      responses:
+        '200':
+          description: Lista de transacciones de tarjeta de crédito obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditCardTransactionResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /credit-card-transactions/{id}:
+    get:
+      summary: Obtiene una transacción de tarjeta de crédito por su ID
+      tags:
+        - CreditCardTransactions
+      operationId: getCreditCardTransactionById
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID de la transacción de tarjeta de crédito
+      responses:
+        '200':
+          description: Transacción de tarjeta de crédito obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardTransactionResponse'
+        '404':
+          description: Transacción de tarjeta de crédito no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Actualiza completamente una transacción de tarjeta de crédito por su ID
+      tags:
+        - CreditCardTransactions
+      operationId: updateCreditCardTransaction
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID de la transacción de tarjeta de crédito a actualizar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCardTransactionRequest'
+      responses:
+        '200':
+          description: Transacción de tarjeta de crédito actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditCardTransactionResponse'
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Transacción de tarjeta de crédito no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Elimina una transacción de tarjeta de crédito por su ID
+      tags:
+        - CreditCardTransactions
+      operationId: deleteCreditCardTransactionById
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID de la transacción de tarjeta de crédito a eliminar
+      responses:
+        '204':
+          description: Transacción de tarjeta de crédito eliminada exitosamente
+        '404':
+          description: Transacción de tarjeta de crédito no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /credit-card-transactions/credit-card-number/{creditCardNumber}:
+    get:
+      summary: Obtiene todas las transacciones asociadas a un número de tarjeta de crédito.
+      tags:
+        - CreditCardTransactions
+      operationId: getCreditCardTransactionsByCreditCardNumber
+      parameters:
+        - in: path
+          name: creditCardNumber
+          schema:
+            type: string
+          required: true
+          description: Número de la tarjeta de crédito
+      responses:
+        '200':
+          description: Lista de transacciones obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditCardTransactionResponse'
+        '404':
+          description: Tarjeta de crédito no encontrada o sin transacciones asociadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /credit-card-transactions/credit-card-number/{creditCardNumber}/last-transactions:
+    get:
+      summary: Obtiene las ultimas 10 transacciones asociadas a un número de tarjeta de crédito
+      tags:
+        - CreditCardTransactions
+      operationId: getCreditCardTransactionsByCreditCardNumberLast10
+      parameters:
+        - in: path
+          name: creditCardNumber
+          schema:
+            type: string
+          required: true
+          description: Número de la tarjeta de crédito
+      responses:
+        '200':
+          description: Lista de transacciones obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditCardTransactionResponse'
+        '404':
+          description: Tarjeta de crédito no encontrada o sin transacciones asociadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /transactions/account-number/{accountNumber}/by-date-range:
+    get:
+      summary: Obtiene todas las transacciones para un número de cuenta dentro de un rango de fechas
+      tags:
+        - Transactions
+      operationId: getTransactionsByAccountNumberAndDateRange
+      parameters:
+        - in: path
+          name: accountNumber
+          schema:
+            type: string
+          required: true
+          description: Número de cuenta
+        - in: query
+          name: firstDayOfMonth
+          schema:
+            type: string
+            format: date-time
+          required: true
+          description: Fecha y hora de inicio del rango (ISO 8601 format, e.g., 2024-01-01T00:00:00Z)
+        - in: query
+          name: lastDayOfMonth
+          schema:
+            type: string
+            format: date-time
+          required: true
+          description: Fecha y hora de fin del rango (ISO 8601 format, e.g., 2024-01-31T23:59:59Z)
+      responses:
+        '200':
+          description: Lista de transacciones obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          description: Solicitud inválida.  Asegúrese de que las fechas estén en formato ISO 8601.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Cuenta no encontrada o sin transacciones asociadas en el rango de fechas especificado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /transactions/account-number/{accountNumber}/fees-by-date-range:
+    get:
+      summary: Obtiene las transacciones con comisiones mayores a un valor dado dentro de un rango de fechas para un número de cuenta
+      tags:
+        - Transactions
+      operationId: getTransactionsFeesByAccountNumberAndDateRange
+      parameters:
+        - in: path
+          name: accountNumber
+          schema:
+            type: string
+          required: true
+          description: Número de cuenta
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date-time
+          required: true
+          description: Fecha y hora de inicio del rango (ISO 8601 format, e.g., 2024-01-01T00:00:00Z)
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date-time
+          required: true
+          description: Fecha y hora de fin del rango (ISO 8601 format, e.g., 2024-01-31T23:59:59Z)
+      responses:
+        '200':
+          description: Lista de reportes de comisiones obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeeReportResponse'
+        '400':
+          description: Solicitud inválida. Asegúrese de que las fechas estén en formato ISO 8601 y que la comisión sea un valor numérico válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Cuenta no encontrada o sin transacciones asociadas en el rango de fechas especificado con las condiciones indicadas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    FeeReportResponse:
+      type: object
+      properties:
+        amount:
+          type: number
+          format: decimal
+          description: Monto de la comisión
+        type:
+          type: string
+          enum: [MAINTENANCE_FEE, TRANSACTION_FEE]
+          description: Tipo de comisión
+        date:
+          type: string
+          format: date-time
+          description: Fecha y hora de la comisión
+
+    TransactionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID de la transacción
+        accountNumber:
+          type: string
+          description: Número de cuenta relacionado
+        fee:
+          type: number
+          format: decimal
+          description: Comisión de la transacción
+        transactionType:
+          type: string
+          enum: [DEBIT, CREDIT, DEPOSIT, WITHDRAWAL, CREDIT_PAYMENT, CREDIT_DEPOSIT, MAINTENANCE_FEE, CREDIT_CARD_PAYMENT]
+          description: Tipo de transacción
+        amount:
+          type: number
+          format: decimal
+          description: Monto de la transacción
+        description:
+          type: string
+          description: Descripción de la transacción
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha y hora de la transacción
+        relatedCreditId:
+          type: string
+          description: Id de crédito relacionado
+
+    TransactionRequest:
+      type: object
+      required:
+        - accountNumber
+        - transactionType
+        - amount
+        - description
+      properties:
+        accountNumber:
+          type: string
+          description: Número de cuenta relacionado
+        fee:
+          type: number
+          format: decimal
+          description: Comisión de la transacción
+        transactionType:
+          type: string
+          enum: [DEBIT, CREDIT, DEPOSIT, WITHDRAWAL, CREDIT_PAYMENT, CREDIT_DEPOSIT, MAINTENANCE_FEE, CREDIT_CARD_PAYMENT]
+          description: Tipo de transacción
+        amount:
+          type: number
+          format: decimal
+          description: Monto de la transacción
+        description:
+          type: string
+          description: Descripción de la transacción
+        relatedCreditId:
+          type: string
+          description: Id de crédito relacionado
+
+    CreditCardTransactionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID de la transacción de tarjeta de crédito
+        creditCardNumber:
+          type: string
+          description: Número de tarjeta de crédito
+        transactionType:
+          type: string
+          enum: [CREDIT_CARD_CONSUMPTION, CREDIT_CARD_PAYMENT]
+          description: Tipo de transacción de tarjeta de crédito
+        amount:
+          type: number
+          format: decimal
+          description: Monto de la transacción de tarjeta de crédito
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha y hora de la transacción de tarjeta de crédito
+
+    CreditCardTransactionRequest:
+      type: object
+      required:
+        - creditCardNumber
+        - transactionType
+        - amount
+      properties:
+        creditCardNumber:
+          type: string
+          description: Número de tarjeta de crédito
+        transactionType:
+          type: string
+          enum: [CREDIT_CARD_CONSUMPTION, CREDIT_CARD_PAYMENT]
+          description: Tipo de transacción de tarjeta de crédito
+        amount:
+          type: number
+          format: decimal
+          description: Monto de la transacción de tarjeta de crédito
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Fecha y hora del error
+        path:
+          type: string
+          description: Ruta de la solicitud
+        status:
+          type: integer
+          format: int32
+          description: Código de estado HTTP
+        error:
+          type: string
+          description: Mensaje de error corto
+        requestId:
+          type: string
+          description: ID de la solicitud
+        message:
+          type: string
+          description: Mensaje de error detallado
